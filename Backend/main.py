@@ -13,7 +13,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR / "canteen.db"
+DB_PATH = Path(os.getenv("DB_PATH", str(BASE_DIR / "canteen.db")))
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 MENU_ITEMS: list[dict[str, Any]] = [
     # --- CANTEEN: Puffs, Rolls & Snacks ---
@@ -391,7 +392,11 @@ def row_to_order(row: sqlite3.Row) -> dict[str, Any]:
 app = FastAPI(title="CampusBite AI Backend")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        origin.strip()
+        for origin in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
+        if origin.strip()
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

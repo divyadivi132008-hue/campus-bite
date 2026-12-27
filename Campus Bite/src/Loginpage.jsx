@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Coffee, User, IdCard, Mail, Lock, ShieldCheck } from "lucide-react";
-import logBg from "./assets/log.jpg";
+import logBg from "./assets/Log.jpg";
 import "./Loginpage.css";
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 const USERS_KEY = "campusbite_users_v1";
 const STAFF_PIN = "1234";
 

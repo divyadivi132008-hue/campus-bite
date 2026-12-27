@@ -1,0 +1,52 @@
+name: Campus Bite CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Backend/**"
+      - "Campus Bite/**"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "Backend/**"
+      - "Campus Bite/**"
+      - ".github/workflows/ci.yml"
+
+jobs:
+  backend-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend dependencies
+        working-directory: Backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Compile backend
+        working-directory: Backend
+        run: python -m py_compile main.py
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: "Campus Bite/package-lock.json"
+      - name: Install frontend dependencies
+        working-directory: Campus Bite
+        run: npm ci
+      - name: Build frontend
+        working-directory: Campus Bite
+        run: npm run build
